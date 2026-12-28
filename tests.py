@@ -4,15 +4,14 @@ import data
 
 
 class TestBooksCollector:
-    @pytest.mark.parametrize("title, valid", [
-        ("", False),
-        ("Я", True),
-        ("А" * 40, True),
-        ("А" * 41, False),
+    @pytest.mark.parametrize("title, expected", [
+        ("", {}),
+        ("Я", {"Я": data.NO_GENRE}),
+        ("А" * 40, {"А" * 40: data.NO_GENRE}),
+        ("А" * 41, {}),
     ])
-    def test_add_new_book_title_length_boundaries(self, collector, title, valid):
+    def test_add_new_book_title_length_boundaries(self, collector, title, expected):
         collector.add_new_book(title)
-        expected = {title: data.NO_GENRE} if valid else {}
         assert collector.books_genre == expected
 
     def test_add_new_book_duplicate_preserves_genre(self, with_book):
@@ -103,8 +102,7 @@ class TestBooksCollector:
         self, with_book, title, expected
     ):
         with_book.add_new_book(data.IT)
-        if title == data.SHREK:
-            with_book.add_new_book(title)
+        with_book.add_new_book(data.SHREK)
         with_book.add_book_in_favorites(data.DUNE)
         with_book.add_book_in_favorites(data.IT)
         with_book.delete_book_from_favorites(title)
